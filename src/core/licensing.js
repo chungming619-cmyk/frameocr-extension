@@ -11,8 +11,7 @@
 export const POLAR_CONFIG = {
   API_BASE: 'https://api.polar.sh/v1/customer-portal/license-keys',
   POLAR_ORG_ID: 'b017a420-5c26-4010-83b0-9489470b47a8',
-  // TODO: Replace with live Polar.sh Checkout Link for FrameOCR Pro ($15 Early Bird)
-  CHECKOUT_URL: 'https://buy.polar.sh/REPLACE_WITH_FRAMEOCR_CHECKOUT_LINK',
+  CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx',
   PRICE_DISPLAY: '$15 one-time lifetime unlock (Early Bird)',
   OFFLINE_GRACE_DAYS: 30,
   STORAGE_KEY: 'frameocr_license_v1',

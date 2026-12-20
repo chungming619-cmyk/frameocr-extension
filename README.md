@@ -20,17 +20,9 @@ A zero-upload, 100% client-side **Manifest V3** Chrome Extension for drag-select
 CSP: `"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"`. Zero `host_permissions`, zero `tabs`, zero `cookies`, zero `history`, zero `content_scripts`.
 
 ## Polar.sh Configuration
-- Organization ID (already wired): `b017a420-5c26-4010-83b0-9489470b47a8`
-- After creating your Polar.sh Checkout Link for **FrameOCR Pro ($15 Early Bird)**, replace `REPLACE_WITH_FRAMEOCR_CHECKOUT_LINK` in:
-  1. `src/core/licensing.js` (`POLAR_CONFIG.CHECKOUT_URL`)
-  2. `src/dashboard.html` (`#checkout-link`)
-  3. `site/index.html`
-  4. `CWS_LISTING.md`
-
-Then rebuild and re-audit:
-```bash
-npm run build && npm run audit
-```
+- Organization ID: `b017a420-5c26-4010-83b0-9489470b47a8`
+- Pro Checkout Link ($15 Early Bird): `https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx`
+- Wired into `src/core/licensing.js` (`POLAR_CONFIG.CHECKOUT_URL`), `src/dashboard.html`, `site/index.html`, and `CWS_LISTING.md`.
 
 ## Development & Verification Commands
 ```bash

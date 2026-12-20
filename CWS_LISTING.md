@@ -19,7 +19,7 @@ FrameOCR provides a single, user-triggered local drag-select tool that captures 
 **PRICING & FEATURE DISCLOSURE (UPFRONT BEFORE INSTALL):**
 - **Free Tier ($0 — no account, no credit card):** Up to **10 ROI OCR captures per day** (resets locally at midnight), bundled offline **English (`eng`) OCR**, one-click Copy & Copy as Markdown code block, isolated Shadow DOM floating result card, image preprocessing (auto dark-frame inversion, grayscale, contrast boost, auto-upscale), and optional **Chrome Built-in on-device translation** when available on your device.
 - **FrameOCR Pro ($15 one-time lifetime unlock — Early Bird Launch Price, no subscription):** **Unlimited daily captures**, local text-only **History log** (searchable, up to 500 items, with **Markdown, CSV & Anki flashcard `.tsv` export**), **Table & Code formatting cleanup** (bounding-box indentation repair & TSV columns), **Auto-copy to clipboard**, and **Multi-language local `.traineddata` / `.traineddata.gz` import** (load `jpn`, `chi_tra`, `chi_sim`, `kor`, etc. directly into IndexedDB — zero remote downloads).
-  - *Checkout Link:* `https://buy.polar.sh/REPLACE_WITH_FRAMEOCR_CHECKOUT_LINK` *(replace after creating Polar.sh Checkout Link)*
+  - *Checkout Link:* `https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx`
 
 ---
 
@@ -65,7 +65,7 @@ Licenses are fulfilled via **Polar.sh** and validated directly against Polar's p
 ### Publisher & Support Information
 - **Seller / Publisher:** CM Tools (Chung Ming Chan)
 - **Support / Privacy Email:** `chungming619@gmail.com`
-- **Pro Checkout URL:** `https://buy.polar.sh/REPLACE_WITH_FRAMEOCR_CHECKOUT_LINK` *(TODO: fill in live Polar Checkout Link)*
+- **Pro Checkout URL:** `https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx`
 
 ---
 
