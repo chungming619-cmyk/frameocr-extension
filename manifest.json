@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "FrameOCR — Local Video & Screen OCR",
+  "short_name": "FrameOCR",
+  "version": "1.0.0",
+  "description": "100% local, zero-upload drag-select OCR & instant translator for videos, canvas, PDFs & locked dashboards. Never leaves Chrome.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "offscreen",
+    "storage"
+  ],
+  "action": {
+    "default_title": "FrameOCR — Drag-Select Local OCR (Alt+Shift+O)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+O",
+        "mac": "Alt+Shift+O"
+      },
+      "description": "Start FrameOCR drag-select OCR capture"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

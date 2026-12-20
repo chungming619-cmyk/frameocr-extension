@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameOCR Dashboard — History, Languages &amp; Settings</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="FrameOCR icon" class="brand-icon" />
+        <div>
+          <h1>FrameOCR</h1>
+          <p class="subtitle">100% Local Video &amp; Screen OCR · Zero Upload</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="tier-badge" class="badge badge-free">Free · 0/10 today</span>
+        <span class="shortcut-pill">Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></span>
+      </div>
+    </header>
+
+    <div id="notice-banner" class="notice hidden" role="status"></div>
+
+    <nav class="tabs" role="tablist" aria-label="FrameOCR Dashboard Sections">
+      <button type="button" class="tab active" role="tab" data-tab="history" aria-selected="true">History Log</button>
+      <button type="button" class="tab" role="tab" data-tab="languages" aria-selected="false">Languages (Local)</button>
+      <button type="button" class="tab" role="tab" data-tab="settings" aria-selected="false">Capture Settings</button>
+      <button type="button" class="tab" role="tab" data-tab="license" aria-selected="false">License &amp; Usage</button>
+    </nav>
+
+    <main>
+      <!-- 1. HISTORY LOG (PRO) -->
+      <section id="panel-history" class="panel active" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Local OCR History <span class="pro-pill">PRO</span></h2>
+            <p class="muted">Text &amp; metadata only — screenshot pixels are immediately discarded after OCR and never stored.</p>
+          </div>
+          <div class="export-group">
+            <button type="button" id="btn-export-md" class="btn">Export Markdown</button>
+            <button type="button" id="btn-export-csv" class="btn">Export CSV</button>
+            <button type="button" id="btn-export-anki" class="btn btn-primary">Export Anki (.tsv)</button>
+            <button type="button" id="btn-clear-history" class="btn btn-danger">Clear All</button>
+          </div>
+        </div>
+
+        <div id="history-free-lock" class="lock-card hidden">
+          <h3>Unlock Searchable History &amp; Anki Export</h3>
+          <p>Upgrade to <strong>FrameOCR Pro ($15 one-time lifetime unlock — Early Bird)</strong> to keep up to 500 local text captures with search, filtering, and one-click Markdown, CSV, and Anki flashcard exports.</p>
+          <button type="button" class="btn btn-primary" data-goto-tab="license">Enter License Key or Upgrade</button>
+        </div>
+
+        <div id="history-controls" class="filter-bar">
+          <input type="search" id="history-search" class="input" placeholder="Search extracted text, translations, or site host..." />
+          <select id="history-lang-filter" class="select">
+            <option value="all">All languages</option>
+          </select>
+          <select id="history-mode-filter" class="select">
+            <option value="all">All modes</option>
+            <option value="standard">Standard</option>
+            <option value="code">Code</option>
+            <option value="table">Table</option>
+          </select>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <!-- 2. LOCAL LANGUAGE PACKS (INDEXEDDB) -->
+      <section id="panel-languages" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Local OCR Language Packs</h2>
+            <p class="muted">Zero remote downloads inside the extension. Pro users can import their own local Tesseract <code>.traineddata</code> or <code>.traineddata.gz</code> files directly into IndexedDB.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Installed Packs</h3>
+          <div id="lang-list" class="lang-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Import Local Traineddata File <span class="pro-pill">PRO</span></h3>
+          <p class="muted">
+            Supports <code>jpn</code>, <code>chi_tra</code>, <code>chi_sim</code>, <code>kor</code>, <code>deu</code>, <code>fra</code>, <code>spa</code>, and other Tesseract 4+ LSTM models.
+            You can obtain official open-source models from
+            <a href="https://github.com/tesseract-ocr/tessdata_fast" target="_blank" rel="noopener noreferrer">tesseract-ocr/tessdata_fast</a>
+            and drop the file below. FrameOCR never fetches models over the network.
+          </p>
+
+          <div id="lang-free-lock" class="lock-card hidden">
+            <p>Custom multi-language local traineddata import requires <strong>FrameOCR Pro ($15 one-time lifetime unlock)</strong>. English (<code>eng</code>) is always free and bundled locally.</p>
+            <button type="button" class="btn btn-primary" data-goto-tab="license">Unlock Pro</button>
+          </div>
+
+          <div id="lang-import-area" class="dropzone">
+            <input type="file" id="lang-file-input" accept=".traineddata,.gz" />
+            <div class="dropzone-label">
+              <strong>Choose or drop a <code>.traineddata</code> / <code>.traineddata.gz</code> file</strong>
+              <span>Stored locally in browser IndexedDB (max 64 MB per pack)</span>
+            </div>
+            <button type="button" id="btn-pick-lang" class="btn btn-primary">Select File</button>
+          </div>
+          <div id="lang-status" class="status-msg" role="status"></div>
+        </div>
+      </section>
+
+      <!-- 3. CAPTURE SETTINGS -->
+      <section id="panel-settings" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Capture &amp; Privacy Settings</h2>
+            <p class="muted">Stored locally in <code>chrome.storage.local</code>. Never synced or uploaded.</p>
+          </div>
+        </div>
+
+        <div class="card form-grid">
+          <label class="field">
+            <span>Default OCR Language</span>
+            <select id="set-lang" class="select"></select>
+          </label>
+
+          <label class="field">
+            <span>Image Preprocessing Preset</span>
+            <select id="set-preset" class="select">
+              <option value="auto">Auto Contrast (auto-inverts dark frames)</option>
+              <option value="dark">Dark Video / Subtitles / Terminals</option>
+              <option value="light">Light Documents / Scanned PDFs</option>
+              <option value="raw">Raw Pixels (no grayscale/contrast)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Default Text Cleanup Mode <span class="pro-pill">Code/Table PRO</span></span>
+            <select id="set-cleanup" class="select">
+              <option value="standard">Standard Prose</option>
+              <option value="code">Code &amp; Terminal Indentation (PRO)</option>
+              <option value="table">Table Columns / TSV (PRO)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Default On-Device Translation Target</span>
+            <select id="set-translate-target" class="select"></select>
+          </label>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="set-autocopy" />
+            <div>
+              <strong>Auto-copy extracted text to clipboard <span class="pro-pill">PRO</span></strong>
+              <span class="muted">Immediately copies the result text when each OCR capture completes.</span>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="set-save-host" />
+            <div>
+              <strong>Record source site hostname in local History</strong>
+              <span class="muted">Turn off if you only want extracted text and timestamps saved locally.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="card">
+          <h3>On-Device Translator Status</h3>
+          <div id="translator-support-status" class="status-msg"></div>
+          <p class="muted" style="margin-top:8px;">
+            Customize the global trigger shortcut anytime at <code>chrome://extensions/shortcuts</code> (default: <code>Alt+Shift+O</code>).
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. LICENSE & USAGE -->
+      <section id="panel-license" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>License &amp; Daily Usage</h2>
+            <p class="muted">One-time lifetime unlock powered by Polar.sh. No account, no subscription, 30-day offline grace period.</p>
+          </div>
+        </div>
+
+        <div class="license-grid">
+          <div class="card">
+            <h3>Today's Usage</h3>
+            <div id="usage-summary" class="usage-summary">0 / 10 free captures today</div>
+            <div class="progress-track">
+              <div id="usage-bar" class="progress-fill"></div>
+            </div>
+            <p class="muted" id="usage-note">Resets automatically at local midnight.</p>
+
+            <div class="tier-compare">
+              <div>
+                <strong>Free Tier ($0)</strong>
+                <ul>
+                  <li>10 ROI OCR captures / day</li>
+                  <li>English (<code>eng</code>) local OCR</li>
+                  <li>Shadow DOM floating card</li>
+                  <li>On-device Translator API</li>
+                </ul>
+              </div>
+              <div>
+                <strong>Pro Lifetime ($15 Early Bird)</strong>
+                <ul>
+                  <li>Unlimited daily captures</li>
+                  <li>Local History + MD/CSV/Anki export</li>
+                  <li>Table &amp; Code cleanup modes</li>
+                  <li>Auto-copy + local <code>.traineddata</code> import</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>FrameOCR Pro License Key</h3>
+            <div id="license-state-box" class="license-box">Free Tier active</div>
+
+            <div class="key-controls">
+              <input type="text" id="license-key-input" class="input" placeholder="Paste your Polar.sh license key..." />
+              <button type="button" id="btn-activate-license" class="btn btn-primary">Activate License</button>
+            </div>
+
+            <div class="license-actions">
+              <a id="checkout-link" href="https://buy.polar.sh/REPLACE_WITH_FRAMEOCR_CHECKOUT_LINK" target="_blank" rel="noopener noreferrer" class="btn">Get Pro — $15 One-Time</a>
+              <button type="button" id="btn-revalidate-license" class="btn hidden">Re-validate</button>
+              <button type="button" id="btn-deactivate-license" class="btn btn-danger hidden">Deactivate</button>
+            </div>
+
+            <div id="license-msg" class="status-msg" role="status"></div>
+            <p class="muted privacy-foot">
+              Network privacy: FrameOCR only contacts <code>api.polar.sh/v1/customer-portal/license-keys/*</code> when you explicitly click Activate, Re-validate, or Deactivate. No OCR text, screenshots, or browsing URLs are ever sent.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Publisher: CM Tools (Chung Ming Chan) · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
+      <span>100% Client-Side MV3 · Zero Upload</span>
+    </footer>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — FrameOCR</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --accent: #1D4ED8;
+      --green-bg: #D1FAE5;
+      --green-ink: #065F46;
+      --green-border: #10B981;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --card: #111827;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #1E293B;
+        --accent: #60A5FA;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-ink: #6EE7B7;
+        --green-border: #059669;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main { max-width: 780px; margin: 40px auto; padding: 0 20px 60px; }
+    .back-link { display: inline-block; margin-bottom: 16px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    article { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 36px 40px; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 10px; font-size: 18px; color: var(--accent); }
+    a { color: var(--accent); }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .callout {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-weight: 600;
+      margin: 18px 0 24px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    footer { margin-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="./index.html">← Back to FrameOCR</a>
+    <article>
+      <h1>Privacy Policy — FrameOCR</h1>
+      <p class="meta">
+        Effective Date: December 19, 2026 · Chrome Extension (Manifest V3) · Publisher: CM Tools (Chung Ming Chan)
+      </p>
+
+      <div class="callout">
+        Zero-Upload Guarantee: All screen captures, &lt;video&gt; frames, &lt;canvas&gt; crops, OCR processing, text cleanup, and optional on-device translations run 100% locally inside your browser. Your images and extracted text never leave your device.
+      </div>
+
+      <h2>1. Data Processing &amp; Retention</h2>
+      <ul>
+        <li><strong>Screenshots &amp; Crops:</strong> Captured strictly when you click the FrameOCR toolbar icon or press <code>Alt+Shift+O</code>. Intermediate <code>ImageBitmap</code> objects, canvas buffers, and data URLs are immediately discarded after local OCR completes.</li>
+        <li><strong>Extracted Text (Free Tier):</strong> Displayed only inside the floating Shadow DOM overlay and discarded when closed.</li>
+        <li><strong>Optional Local History Log (Pro):</strong> Stores extracted text and metadata only (never screenshot pixels, max 500 entries) inside <code>chrome.storage.local</code> until you delete them or uninstall.</li>
+        <li><strong>Custom Language Packs (Pro):</strong> User-selected local <code>.traineddata</code> / <code>.traineddata.gz</code> files are stored exclusively in browser IndexedDB (<code>keyval-store</code>). FrameOCR never downloads models over the network.</li>
+        <li><strong>On-Device Translation:</strong> Uses Chrome's Built-in <code>Translator</code> API locally when available, with zero cloud fallback.</li>
+      </ul>
+
+      <h2>2. Optional Third-Party Interaction (Polar.sh Licensing)</h2>
+      <p>
+        Only when you explicitly activate, re-validate, or deactivate a <strong>FrameOCR Pro</strong> license key ($15 one-time Early Bird lifetime unlock), the extension communicates directly with Polar.sh's public Customer Portal API (<code>api.polar.sh/v1/customer-portal/license-keys/*</code>). Only the license key, organization ID, and generic label <code>FrameOCR Chrome Extension</code> are sent. No screenshots, OCR text, translations, or browsing URLs are ever transmitted.
+      </p>
+
+      <h2>3. Permissions Justification</h2>
+      <ul>
+        <li><code>activeTab</code>: Temporary access to the active tab solely upon user click or <code>Alt+Shift+O</code>.</li>
+        <li><code>scripting</code>: On-demand injection of the isolated Shadow DOM drag-select overlay (<code>selection.js</code>).</li>
+        <li><code>offscreen</code>: Local MV3 offscreen document for canvas cropping and bundled offline Tesseract.js WASM OCR.</li>
+        <li><code>storage</code>: Local persistence of preferences, daily Free quota counter, optional Pro text-only History, custom language metadata, and optional Polar.sh license status.</li>
+      </ul>
+      <p>FrameOCR requests <strong>no</strong> <code>host_permissions</code>, <strong>no</strong> <code>&lt;all_urls&gt;</code>, <strong>no</strong> <code>tabs</code>, <strong>no</strong> <code>cookies</code>, <strong>no</strong> <code>history</code>, and <strong>no</strong> persistent content scripts.</p>
+
+      <h2>4. Contact</h2>
+      <p>
+        <strong>CM Tools (Chung Ming Chan)</strong><br />
+        Email: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a>
+      </p>
+    </article>
+    <footer>© 2026 CM Tools (Chung Ming Chan) · FrameOCR</footer>
+  </main>
+</body>
+</html>

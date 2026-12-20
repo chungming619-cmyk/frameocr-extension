@@ -1,0 +1,25 @@
+{
+  "name": "frameocr-extension",
+  "version": "1.0.0",
+  "description": "100% client-side, zero-upload Chrome Extension (Manifest V3) for drag-select ROI OCR and instant on-device translation across videos, canvas, WebGL, PDFs, and locked dashboards.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "icons": "node scripts/generate_icons.mjs",
+    "build": "node scripts/build.mjs",
+    "build:dev": "FRAMEOCR_DEV=1 node scripts/build.mjs",
+    "audit": "node scripts/audit_mv3.mjs",
+    "test:unit": "node test/verify_core.mjs",
+    "test:e2e": "xvfb-run -a -s \"-screen 0 1440x1024x24\" node test/e2e_extension.mjs",
+    "assets": "node scripts/generate_store_assets.mjs",
+    "test": "npm run build && npm run audit && npm run test:unit && npm run test:e2e"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.52.0"
+  }
+}

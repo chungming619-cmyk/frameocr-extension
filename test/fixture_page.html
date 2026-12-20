@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>FrameOCR Lecture &amp; Canvas Test Page</title>
+  <style>
+    /* Deliberately aggressive host-page CSS to prove Shadow DOM isolation */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 2.1;
+    }
+    header {
+      padding: 16px 28px;
+      background: #1E293B;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    header span {
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    main {
+      padding: 20px 28px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 700px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .hostile-box {
+      border: 3px solid #D946EF;
+      border-radius: 12px;
+      padding: 12px;
+      background: #111827;
+    }
+    .label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #93C5FD;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #lecture-video {
+      width: 672px;
+      height: 378px;
+      display: block;
+      border-radius: 8px;
+      background: #020617;
+    }
+    #code-canvas {
+      width: 480px;
+      height: 378px;
+      display: block;
+      border-radius: 8px;
+      background: #0B1120;
+    }
+    .spacer {
+      height: 760px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+    }
+    #scrolled-canvas {
+      width: 720px;
+      height: 200px;
+      display: block;
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CS 241 — Distributed Systems Lecture (Player Demo)</h1>
+    <span>Live &lt;video&gt; stream · HTML5 &lt;canvas&gt; · Host CSS Isolation Test</span>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div class="hostile-box">
+        <div class="label">Live &lt;video&gt; Stream (captureStream)</div>
+        <video id="lecture-video" autoplay muted playsinline></video>
+      </div>
+
+      <div class="hostile-box">
+        <div class="label">Dark Terminal &amp; Metrics &lt;canvas&gt;</div>
+        <canvas id="code-canvas" width="480" height="378"></canvas>
+      </div>
+    </div>
+
+    <div class="spacer">Scroll down to verify scroll-offset ROI cropping on #scrolled-canvas</div>
+
+    <div class="hostile-box" style="width: 748px;">
+      <div class="label">Below-the-Fold Scrolled &lt;canvas&gt;</div>
+      <canvas id="scrolled-canvas" width="720" height="200"></canvas>
+    </div>
+  </main>
+
+  <script>
+    // 1. Render YouTube-style dark lecture slide to offscreen canvas & stream into <video>
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = 672;
+    srcCanvas.height = 378;
+    const vctx = srcCanvas.getContext('2d');
+
+    function drawVideoFrame() {
+      const grad = vctx.createLinearGradient(0, 0, 672, 378);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(1, '#1E293B');
+      vctx.fillStyle = grad;
+      vctx.fillRect(0, 0, 672, 378);
+
+      // Subtle architectural grid
+      vctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      vctx.lineWidth = 1;
+      for (let x = 0; x < 672; x += 48) {
+        vctx.beginPath(); vctx.moveTo(x, 0); vctx.lineTo(x, 378); vctx.stroke();
+      }
+      for (let y = 0; y < 378; y += 48) {
+        vctx.beginPath(); vctx.moveTo(0, y); vctx.lineTo(672, y); vctx.stroke();
+      }
+
+      // Slide header
+      vctx.fillStyle = '#38BDF8';
+      vctx.font = 'bold 14px Arial, sans-serif';
+      vctx.fillText('LECTURE 04 · ZERO-UPLOAD ARCHITECTURE', 36, 48);
+
+      vctx.fillStyle = '#F8FAFC';
+      vctx.font = 'bold 34px Arial, sans-serif';
+      vctx.fillText('SYSTEM ARCHITECTURE', 36, 102);
+
+      // Slide diagram boxes
+      vctx.strokeStyle = '#38BDF8';
+      vctx.lineWidth = 2;
+      vctx.fillStyle = 'rgba(30, 58, 138, 0.55)';
+      vctx.fillRect(36, 136, 180, 74);
+      vctx.strokeRect(36, 136, 180, 74);
+      vctx.fillRect(246, 136, 180, 74);
+      vctx.strokeRect(246, 136, 180, 74);
+      vctx.fillRect(456, 136, 180, 74);
+      vctx.strokeRect(456, 136, 180, 74);
+
+      vctx.fillStyle = '#FFFFFF';
+      vctx.font = 'bold 16px Arial, sans-serif';
+      vctx.fillText('1. Capture ROI', 68, 178);
+      vctx.fillText('2. Offscreen WASM', 260, 178);
+      vctx.fillText('3. Instant Copy', 488, 178);
+
+      // Subtitle bar (high contrast white on dark semi-opaque strip)
+      vctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+      vctx.fillRect(56, 268, 560, 74);
+      vctx.fillStyle = '#FFFFFF';
+      vctx.font = 'bold 30px Arial, sans-serif';
+      vctx.textAlign = 'center';
+      vctx.fillText('FRAMEOCR VIDEO SUBTITLE 2026', 336, 316);
+      vctx.textAlign = 'left';
+
+      // Tiny YouTube-like progress bar
+      vctx.fillStyle = '#334155';
+      vctx.fillRect(24, 358, 624, 5);
+      vctx.fillStyle = '#EF4444';
+      vctx.fillRect(24, 358, 382, 5);
+    }
+
+    drawVideoFrame();
+    const videoEl = document.getElementById('lecture-video');
+    if (srcCanvas.captureStream) {
+      videoEl.srcObject = srcCanvas.captureStream(5);
+      videoEl.play().catch(() => {});
+    }
+    // Redraw periodically so stream remains active
+    setInterval(drawVideoFrame, 1000);
+
+    // 2. Render dark terminal / dashboard table <canvas>
+    const codeCanvas = document.getElementById('code-canvas');
+    const cctx = codeCanvas.getContext('2d');
+    cctx.fillStyle = '#0B1120';
+    cctx.fillRect(0, 0, 480, 378);
+    cctx.fillStyle = '#1E293B';
+    cctx.fillRect(0, 0, 480, 36);
+    cctx.fillStyle = '#94A3B8';
+    cctx.font = 'bold 14px monospace';
+    cctx.fillText('metrics-dashboard.canvas', 16, 23);
+
+    cctx.fillStyle = '#FFFFFF';
+    cctx.font = 'bold 26px monospace';
+    cctx.fillText('Region     Accuracy', 32, 106);
+    cctx.fillStyle = '#E2E8F0';
+    cctx.font = '24px monospace';
+    cctx.fillText('Video      97%', 32, 162);
+    cctx.fillText('Canvas     98%', 32, 212);
+    cctx.fillText('Terminal   96%', 32, 262);
+    cctx.fillStyle = '#67E8F9';
+    cctx.font = 'bold 22px monospace';
+    cctx.fillText('STATUS: ALL LOCAL', 32, 326);
+
+    // 3. Render below-the-fold scrolled <canvas>
+    const scrolledCanvas = document.getElementById('scrolled-canvas');
+    const sctx = scrolledCanvas.getContext('2d');
+    sctx.fillStyle = '#FFFFFF';
+    sctx.fillRect(0, 0, 720, 200);
+    sctx.fillStyle = '#0F172A';
+    sctx.font = 'bold 48px Arial, sans-serif';
+    sctx.fillText('SCROLLED REGION 2026', 64, 118);
+  </script>
+</body>
+</html>
