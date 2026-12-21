@@ -2,6 +2,8 @@
 
 A zero-upload, 100% client-side **Manifest V3** Chrome Extension for drag-select Region-of-Interest (ROI) OCR and instant on-device translation across paused `<video>` frames, YouTube lectures, HTML5 `<canvas>`, WebGL, scanned PDFs, and locked dashboards.
 
+**Install on Chrome Web Store:** https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc
+
 ## Key Features
 - **Zero `<all_urls>` / `activeTab` Only**: Triggered exclusively by toolbar click or **`Alt+Shift+O`** (`chrome.commands`).
 - **CORS-Safe & Cross-DPI Accurate**: Uses `chrome.tabs.captureVisibleTab` and handles `devicePixelRatio` (1×–3×), browser zoom, pinch-zoom `visualViewport`, and scroll offsets.
