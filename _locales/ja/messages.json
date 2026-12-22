@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "FrameOCR — 動画 OCR・画面テキスト抽出とオフライン翻訳",
+    "description": "Extension title shown in Chrome Web Store and Chrome UI (Japanese)"
+  },
+  "extDesc": {
+    "message": "完全ローカル・アップロード不要のオフライン OCR 翻訳ツール。範囲選択だけで動画・YouTube講義・Canvas・スキャンPDFから高精度にテキスト抽出し、ブラウザ内で完結します。",
+    "description": "Short summary shown in Chrome Web Store (Japanese)"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "FrameOCR — Local Video & Screen OCR",
+    "description": "Extension title shown in Chrome Web Store and Chrome UI"
+  },
+  "extDesc": {
+    "message": "100% local, zero-upload drag-select OCR & instant translator for videos, canvas, PDFs & locked dashboards. Never leaves Chrome.",
+    "description": "Short summary shown in Chrome Web Store"
+  }
+}

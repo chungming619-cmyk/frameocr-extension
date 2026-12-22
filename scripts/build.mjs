@@ -14,6 +14,16 @@ function copyFile(src, dst) {
   fs.copyFileSync(src, dst);
 }
 
+function copyDir(srcDir, dstDir) {
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dst = path.join(dstDir, entry.name);
+    if (entry.isDirectory()) copyDir(src, dst);
+    else fs.copyFileSync(src, dst);
+  }
+}
+
 function sanitizeJsFile(filePath) {
   let content = fs.readFileSync(filePath, 'utf8');
   const orig = content;
@@ -140,6 +150,9 @@ async function build() {
   copyFile('src/dashboard.css', path.join(EXT_DIR, 'dashboard.css'));
   for (const icon of ['icon16.png', 'icon48.png', 'icon128.png']) {
     copyFile(path.join('src/icons', icon), path.join(EXT_DIR, 'icons', icon));
+  }
+  if (fs.existsSync('_locales')) {
+    copyDir('_locales', path.join(EXT_DIR, '_locales'));
   }
 
   // Copy local vendor Tesseract runtime files (zero CDN fetches!)

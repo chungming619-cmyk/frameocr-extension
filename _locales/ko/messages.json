@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "FrameOCR — 동영상 OCR·화면 텍스트 추출 및 오프라인 번역",
+    "description": "Extension title shown in Chrome Web Store and Chrome UI (Korean)"
+  },
+  "extDesc": {
+    "message": "100% 로컬·업로드 없는 드래그 선택 동영상 OCR 및 오프라인 번역 도구. 유튜브 강의, Canvas, 스캔 PDF, 잠긴 대시보드에서 화면 텍스트 추출을 브라우저 안에서 바로 처리합니다.",
+    "description": "Short summary shown in Chrome Web Store (Korean)"
+  }
+}

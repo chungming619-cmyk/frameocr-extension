@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "FrameOCR — OCR Video y Texto sin Conexión",
+    "description": "Extension title shown in Chrome Web Store and Chrome UI (Spanish)"
+  },
+  "extDesc": {
+    "message": "OCR local sin conexión y sin subidas: selecciona para extraer texto de pantalla en videos, canvas y PDFs con traducción local.",
+    "description": "Short summary shown in Chrome Web Store (Spanish)"
+  }
+}

@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "FrameOCR — Local Video & Screen OCR",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "short_name": "FrameOCR",
-  "version": "1.0.0",
-  "description": "100% local, zero-upload drag-select OCR & instant translator for videos, canvas, PDFs & locked dashboards. Never leaves Chrome.",
+  "version": "1.0.1",
+  "description": "__MSG_extDesc__",
   "permissions": [
     "activeTab",
     "scripting",

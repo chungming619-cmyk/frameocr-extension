@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "FrameOCR — 影片字幕 OCR 與離線畫面截圖辨識",
+    "description": "Extension title shown in Chrome Web Store and Chrome UI (Traditional Chinese)"
+  },
+  "extDesc": {
+    "message": "100% 本機離線 OCR 翻譯與畫面截圖辨識。框選即可擷取影片字幕、YouTube 課程、Canvas、掃描 PDF 與鎖定頁面文字，全程零上傳不離開瀏覽器。",
+    "description": "Short summary shown in Chrome Web Store (Traditional Chinese)"
+  }
+}

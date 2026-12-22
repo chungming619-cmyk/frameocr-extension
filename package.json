@@ -1,6 +1,6 @@
 {
   "name": "frameocr-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "100% client-side, zero-upload Chrome Extension (Manifest V3) for drag-select ROI OCR and instant on-device translation across videos, canvas, WebGL, PDFs, and locked dashboards.",
   "type": "module",
   "private": true,

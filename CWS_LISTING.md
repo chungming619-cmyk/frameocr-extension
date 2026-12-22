@@ -12,6 +12,17 @@
 ## Single-Purpose Statement
 FrameOCR provides a single, user-triggered local drag-select tool that captures a visible rectangular region of the active tab, runs bundled offline Tesseract.js OCR (and optional Chrome Built-in on-device translation), and displays the extracted text in an isolated overlay card with zero uploads.
 
+## Store Metadata Localization (`_locales/`)
+> **UI Language Note:** The extension UI itself (HUD, floating result card, and Dashboard) remains in English. Only Chrome Web Store listing metadata (`extName` and `extDesc` via `manifest.json` `__MSG_...__` keys) is localized via `_locales/`. Pro users can still import non-English Tesseract `.traineddata` / `.traineddata.gz` packs (`jpn`, `chi_tra`, `chi_sim`, `kor`, etc.) locally into IndexedDB.
+
+| Locale | `extName` (<= 45 chars) | `extDesc` (<= 132 chars) |
+| --- | --- | --- |
+| `en` (default) | `FrameOCR — Local Video & Screen OCR` *(35)* | `100% local, zero-upload drag-select OCR & instant translator for videos, canvas, PDFs & locked dashboards. Never leaves Chrome.` *(127)* |
+| `zh_TW` | `FrameOCR — 影片字幕 OCR 與離線畫面截圖辨識` *(29)* | `100% 本機離線 OCR 翻譯與畫面截圖辨識。框選即可擷取影片字幕、YouTube 課程、Canvas、掃描 PDF 與鎖定頁面文字，全程零上傳不離開瀏覽器。` *(80)* |
+| `ja` | `FrameOCR — 動画 OCR・画面テキスト抽出とオフライン翻訳` *(34)* | `完全ローカル・アップロード不要のオフライン OCR 翻訳ツール。範囲選択だけで動画・YouTube講義・Canvas・スキャンPDFから高精度にテキスト抽出し、ブラウザ内で完結します。` *(92)* |
+| `ko` | `FrameOCR — 동영상 OCR·화면 텍스트 추출 및 오프라인 번역` *(38)* | `100% 로컬·업로드 없는 드래그 선택 동영상 OCR 및 오프라인 번역 도구. 유튜브 강의, Canvas, 스캔 PDF, 잠긴 대시보드에서 화면 텍스트 추출을 브라우저 안에서 바로 처리합니다.` *(107)* |
+| `es` | `FrameOCR — OCR Video y Texto sin Conexión` *(41)* | `OCR local sin conexión y sin subidas: selecciona para extraer texto de pantalla en videos, canvas y PDFs con traducción local.` *(126)* |
+
 ---
 
 ## Full Store Description

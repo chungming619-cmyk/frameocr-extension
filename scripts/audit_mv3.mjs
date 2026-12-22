@@ -92,11 +92,84 @@ function audit() {
       errors.push(`commands._execute_action.suggested_key.default must be "Alt+Shift+O", got "${cmdKey}"`);
     }
 
-    if ((manifest.name || '').length > 45) {
+    const msgRef = (value) => {
+      const m = /^__MSG_([A-Za-z0-9_@]+)__$/.exec(String(value || ''));
+      return m ? m[1] : null;
+    };
+    const nameKey = msgRef(manifest.name);
+    const descKey = msgRef(manifest.description);
+
+    if (nameKey || descKey) {
+      if (manifest.default_locale !== 'en') {
+        errors.push(`default_locale must be "en" when using __MSG__ keys, got "${manifest.default_locale}"`);
+      }
+    }
+    if (!nameKey && (manifest.name || '').length > 45) {
       errors.push(`name exceeds 45 chars (${manifest.name.length})`);
     }
-    if ((manifest.description || '').length > 132) {
+    if (!descKey && (manifest.description || '').length > 132) {
       errors.push(`description exceeds 132 chars (${manifest.description.length})`);
+    }
+
+    // Validate _locales/*/messages.json
+    const localesDir = path.join(EXT_DIR, '_locales');
+    const requiredLocales = ['en', 'zh_TW', 'ja', 'ko', 'es'];
+    const parsedLocales = new Map();
+    if (!fs.existsSync(localesDir)) {
+      if (nameKey || descKey) {
+        errors.push('Missing _locales/ directory in dist/extension/ required by __MSG__ manifest keys');
+      }
+    } else {
+      const foundLocales = fs
+        .readdirSync(localesDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort();
+
+      for (const reqLoc of requiredLocales) {
+        if (!foundLocales.includes(reqLoc)) {
+          errors.push(`Missing required locale directory: _locales/${reqLoc}`);
+        }
+      }
+
+      for (const loc of foundLocales) {
+        const msgPath = path.join(localesDir, loc, 'messages.json');
+        if (!fs.existsSync(msgPath)) {
+          errors.push(`Missing _locales/${loc}/messages.json`);
+          continue;
+        }
+        let msgs;
+        try {
+          msgs = JSON.parse(fs.readFileSync(msgPath, 'utf8'));
+        } catch (err) {
+          errors.push(`[INVALID_LOCALE_JSON] _locales/${loc}/messages.json: ${String(err?.message || err)}`);
+          continue;
+        }
+        parsedLocales.set(loc, msgs);
+
+        const extName = msgs?.extName?.message;
+        const extDesc = msgs?.extDesc?.message;
+        if (typeof extName !== 'string' || !extName.trim()) {
+          errors.push(`[LOCALE_MISSING_KEY] _locales/${loc}/messages.json: missing non-empty extName.message`);
+        } else if (extName.length > 45) {
+          errors.push(`[LOCALE_LEN] _locales/${loc}/messages.json: extName exceeds 45 chars (${extName.length})`);
+        }
+        if (typeof extDesc !== 'string' || !extDesc.trim()) {
+          errors.push(`[LOCALE_MISSING_KEY] _locales/${loc}/messages.json: missing non-empty extDesc.message`);
+        } else if (extDesc.length > 132) {
+          errors.push(`[LOCALE_LEN] _locales/${loc}/messages.json: extDesc exceeds 132 chars (${extDesc.length})`);
+        }
+      }
+
+      const defaultMsgs = parsedLocales.get(manifest.default_locale || 'en');
+      if (nameKey && !(defaultMsgs?.[nameKey]?.message)) {
+        errors.push(`[LOCALE_UNRESOLVED] manifest.name references __MSG_${nameKey}__ missing in default_locale`);
+      }
+      if (descKey && !(defaultMsgs?.[descKey]?.message)) {
+        errors.push(`[LOCALE_UNRESOLVED] manifest.description references __MSG_${descKey}__ missing in default_locale`);
+      }
+
+      checks.push(`Validated _locales/ (${foundLocales.join(', ')}) JSON syntax, __MSG__ keys, and CWS length limits (<=45 / <=132)`);
     }
 
     for (const size of [16, 48, 128]) {
