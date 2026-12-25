@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Extract Text From HTML5 Canvas, WebGL &amp; Locked Dashboards Locally | FrameOCR</title>
+  <meta name="description" content="Learn why canvas, WebGL, scanned PDFs, and locked enterprise dashboards block copy-paste and how to extract text or TSV tables 100% locally in Chrome." />
+  <link rel="canonical" href="https://frameocr.vercel.app/guides/ocr-canvas-and-scanned-pdf.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How to Extract Text From HTML5 Canvas, WebGL &amp; Locked Dashboards Locally" />
+  <meta property="og:description" content="Extract text and spreadsheet-ready TSV tables from HTML5 canvas, WebGL, scanned PDFs, and locked dashboards with zero uploads." />
+  <meta property="og:url" content="https://frameocr.vercel.app/guides/ocr-canvas-and-scanned-pdf.html" />
+  <meta property="og:site_name" content="FrameOCR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Extract Text From HTML5 Canvas, WebGL & Locked Dashboards Locally",
+        "description": "Learn why canvas, WebGL, scanned PDFs, and locked enterprise dashboards block copy-paste and how to extract text or TSV tables 100% locally in Chrome.",
+        "author": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "datePublished": "2026-12-25",
+        "dateModified": "2026-12-25",
+        "mainEntityOfPage": "https://frameocr.vercel.app/guides/ocr-canvas-and-scanned-pdf.html"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why can't I select text inside an HTML5 canvas or WebGL dashboard?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Canvas and WebGL render pixels directly to a bitmap instead of DOM text nodes, so browser text selection has nothing to highlight. FrameOCR captures the visible region via captureVisibleTab and extracts the text locally with offline OCR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it safe to use on confidential internal dashboards and scanned PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FrameOCR never uploads screenshots or OCR output to any server, requests no permanent all-URLs permission, and immediately discards intermediate ImageBitmaps and canvas buffers right after OCR finishes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can FrameOCR extract multi-column metrics into Excel or Google Sheets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FrameOCR Pro includes Table cleanup mode, which detects horizontal column gaps across word bounding boxes and outputs tab-separated values (TSV) you can paste straight into spreadsheets."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --subtle: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --green-bg: #D1FAE5;
+      --green-ink: #065F46;
+      --green-border: #10B981;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #1E293B;
+        --primary: #2563EB;
+        --primary-hover: #3B82F6;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-ink: #6EE7B7;
+        --green-border: #059669;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--ink); font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+    }
+    .brand svg { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 38px 40px;
+      margin: 32px 0;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px) { article { padding: 24px 20px; } }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-border);
+      font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; }
+    h2 { margin: 30px 0 10px; font-size: 21px; letter-spacing: -0.015em; }
+    h3 { margin: 20px 0 8px; font-size: 17px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    ul, ol { padding-left: 22px; margin: 0 0 16px; }
+    li { margin-bottom: 8px; }
+    code, kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .cta-box {
+      margin: 28px 0;
+      padding: 22px 24px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .cta-box h3 { margin-top: 0; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .related {
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    footer {
+      padding: 20px 0 42px;
+      color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="fo-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#fo-bg)"/>
+          <path d="M24 44 V24 H44 M84 24 H104 V44 M104 84 V104 H84 M44 104 H24 V84" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="38" y="42" width="46" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="36" y="60.5" width="56" height="7" rx="3.5" fill="#F8FAFC"/>
+          <rect x="38" y="79" width="36" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="18" y="61" width="92" height="6" rx="3" fill="#22D3EE"/>
+        </svg>
+        <span>FrameOCR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#pricing">Pricing</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+        <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article>
+      <div class="breadcrumb"><a href="../index.html">FrameOCR</a> / Guides / Canvas &amp; Locked Dashboards</div>
+      <div class="pill">● CORS-SAFE · ZERO &lt;ALL_URLS&gt;</div>
+      <h1>How to Extract Text From HTML5 Canvas, WebGL &amp; Locked Dashboards Locally</h1>
+      <p>
+        Modern BI tools, Figma/charting canvases, WebGL viewers, scanned PDFs, and locked enterprise portals often prevent normal text selection. Either the text is painted onto a <code>&lt;canvas&gt;</code> element, protected by <code>user-select: none</code>, or rendered inside a scanned image.
+      </p>
+      <p>
+        <strong>FrameOCR</strong> works cleanly across all of them without uploading sensitive company metrics to third-party OCR APIs.
+      </p>
+
+      <h2>Why Canvas &amp; Dashboard OCR Breaks in Naive Extensions</h2>
+      <ul>
+        <li><strong>CORS Tainted Canvas:</strong> Reading pixels directly with <code>canvas.toDataURL()</code> throws a <code>SecurityError</code> whenever cross-origin assets are drawn. FrameOCR uses Chrome's <code>captureVisibleTab</code> via <code>activeTab</code>, bypassing DOM taint restrictions.</li>
+        <li><strong>HiDPI &amp; Browser Zoom Drift:</strong> On Retina displays (2×–3× <code>devicePixelRatio</code>) or 125%–150% browser zoom, naive crop coordinates miss the target. FrameOCR computes exact pixel ratios against the captured bitmap and compensates for scroll offsets and pinch-zoom <code>visualViewport</code>.</li>
+        <li><strong>Host-Page CSS Interference:</strong> Strict dashboards often apply aggressive global CSS resets. FrameOCR isolates its selection overlay and result card inside a Shadow DOM using <code>adoptedStyleSheets</code>.</li>
+      </ul>
+
+      <h2>How to Capture Metrics Tables &amp; Scanned PDFs</h2>
+      <ol>
+        <li>Open the locked dashboard, chart, WebGL viewport, or scanned PDF in Chrome.</li>
+        <li>Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> and drag over the chart labels, table, or scanned paragraph.</li>
+        <li>Review the honest confidence score (e.g., <code>96% OCR confidence</code>) in the floating card.</li>
+        <li>For multi-column tables, switch to <strong>Table Mode (Pro)</strong> to convert horizontal gaps into tab-separated values (TSV) ready to paste into Excel or Google Sheets.</li>
+      </ol>
+
+      <h2>Frequently Asked Questions</h2>
+      <h3>Does FrameOCR store my dashboard screenshots?</h3>
+      <p>No. Intermediate <code>ImageBitmap</code> objects and canvas buffers are closed and cleared immediately after OCR completes. Even Pro History stores text and metadata only—never raw image bytes.</p>
+
+      <h3>Why does FrameOCR not ask for permanent &lt;all_urls&gt; permission?</h3>
+      <p>FrameOCR uses <code>activeTab</code> and <code>scripting</code> strictly on demand when you click the icon or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>, so it cannot read any tab you do not explicitly capture.</p>
+
+      <div class="cta-box">
+        <h3>Extract Canvas &amp; Dashboard Text Privately</h3>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Start with 10 free captures per day or unlock unlimited captures and Table/Code cleanup for $15 once.</p>
+        <div class="cta-row">
+          <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Add to Chrome — Free</a>
+          <a href="https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx" class="btn" target="_blank" rel="noopener noreferrer">Unlock Pro ($15 Early Bird)</a>
+          <a href="../index.html" class="btn">Back to Home</a>
+        </div>
+      </div>
+
+      <div class="related">
+        <strong>More FrameOCR Guides:</strong>
+        <ul>
+          <li><a href="./copy-text-from-youtube-video.html">How to Copy Text and Code From a Paused YouTube Video Offline</a></li>
+          <li><a href="./offline-cjk-ocr-chrome.html">Offline Japanese, Chinese &amp; Korean Screen OCR in Chrome (Zero Uploads)</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <footer>
+      <span>Publisher: <strong>CM Tools (Chung Ming Chan)</strong> · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
+      <span><a href="../index.html">Home</a> · <a href="../privacy-policy.html">Privacy Policy</a></span>
+    </footer>
+  </main>
+</body>
+</html>

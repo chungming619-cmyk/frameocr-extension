@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Copy Text and Code From a Paused YouTube Video Offline | FrameOCR</title>
+  <meta name="description" content="Step-by-step guide to copying code, terminal commands, and subtitles from paused YouTube videos and coding lectures 100% locally in Chrome with zero uploads." />
+  <link rel="canonical" href="https://frameocr.vercel.app/guides/copy-text-from-youtube-video.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How to Copy Text and Code From a Paused YouTube Video Offline" />
+  <meta property="og:description" content="Extract code, slides, and subtitles from paused YouTube videos 100% offline in Chrome using Alt+Shift+O drag-select OCR." />
+  <meta property="og:url" content="https://frameocr.vercel.app/guides/copy-text-from-youtube-video.html" />
+  <meta property="og:site_name" content="FrameOCR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Copy Text and Code From a Paused YouTube Video Offline",
+        "description": "Step-by-step guide to copying code, terminal commands, and subtitles from paused YouTube videos and coding lectures 100% locally in Chrome with zero uploads.",
+        "author": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "datePublished": "2026-12-25",
+        "dateModified": "2026-12-25",
+        "mainEntityOfPage": "https://frameocr.vercel.app/guides/copy-text-from-youtube-video.html"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I copy text from a paused YouTube video without uploading screenshots?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FrameOCR captures the visible browser viewport locally using Chrome's activeTab API and runs bundled Tesseract.js WebAssembly OCR inside an offline Manifest V3 offscreen document. No video frames or text leave your computer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does dark-mode video subtitle or IDE OCR often fail in standard tools?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Standard OCR models expect dark text on a light background. FrameOCR automatically detects dark video frames and dark terminals, inverts polarity, upscales small regions, and stretches contrast before running OCR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I preserve code indentation when copying from a coding tutorial?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In FrameOCR Pro ($15 one-time Early Bird), switch the floating result card to Code mode. FrameOCR reconstructs leading indentation from word bounding boxes and repairs smart quotes and CLI dashes."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --subtle: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --green-bg: #D1FAE5;
+      --green-ink: #065F46;
+      --green-border: #10B981;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #1E293B;
+        --primary: #2563EB;
+        --primary-hover: #3B82F6;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-ink: #6EE7B7;
+        --green-border: #059669;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--ink); font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+    }
+    .brand svg { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 38px 40px;
+      margin: 32px 0;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px) { article { padding: 24px 20px; } }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-border);
+      font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; }
+    h2 { margin: 30px 0 10px; font-size: 21px; letter-spacing: -0.015em; }
+    h3 { margin: 20px 0 8px; font-size: 17px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    ul, ol { padding-left: 22px; margin: 0 0 16px; }
+    li { margin-bottom: 8px; }
+    code, kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .cta-box {
+      margin: 28px 0;
+      padding: 22px 24px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .cta-box h3 { margin-top: 0; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .related {
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    footer {
+      padding: 20px 0 42px;
+      color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="fo-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#fo-bg)"/>
+          <path d="M24 44 V24 H44 M84 24 H104 V44 M104 84 V104 H84 M44 104 H24 V84" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="38" y="42" width="46" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="36" y="60.5" width="56" height="7" rx="3.5" fill="#F8FAFC"/>
+          <rect x="38" y="79" width="36" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="18" y="61" width="92" height="6" rx="3" fill="#22D3EE"/>
+        </svg>
+        <span>FrameOCR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#pricing">Pricing</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+        <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article>
+      <div class="breadcrumb"><a href="../index.html">FrameOCR</a> / Guides / YouTube Video OCR</div>
+      <div class="pill">● 100% OFFLINE · ZERO CLOUD UPLOAD</div>
+      <h1>How to Copy Text and Code From a Paused YouTube Video Offline</h1>
+      <p>
+        Watching coding tutorials, university lectures, or conference talks on YouTube often means pausing the player to retype terminal commands, configuration snippets, or slide formulas by hand. Most screenshot OCR tools either upload your screen to a remote server or mangle light-on-dark IDE text.
+      </p>
+      <p>
+        <strong>FrameOCR</strong> solves both problems inside a strict Manifest V3 Chrome Extension: it captures only the region you drag over, preprocesses dark video frames locally, and extracts text with bundled offline Tesseract.js WebAssembly.
+      </p>
+
+      <h2>Step-by-Step: Copy Text or Code From Any Paused Video</h2>
+      <ol>
+        <li><strong>Pause the video</strong> on the frame containing the code snippet, terminal output, or burned-in subtitle you need.</li>
+        <li><strong>Trigger FrameOCR</strong> by pressing <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> (or clicking the FrameOCR toolbar icon). Because FrameOCR uses <code>activeTab</code> only, it never runs in the background on pages you do not invoke.</li>
+        <li><strong>Drag a box around the text</strong> inside the isolated Shadow DOM viewfinder. Live pixel dimensions appear so you can frame just the code block or subtitle bar.</li>
+        <li><strong>Automatic dark-frame cleanup:</strong> On release, FrameOCR hides its overlay, crops the frame in an MV3 offscreen canvas, upscales small regions, detects dark backgrounds, and inverts light-on-dark pixels before running local OCR.</li>
+        <li><strong>Copy or translate instantly:</strong> Click <strong>Copy Text</strong> or <strong>Copy Markdown</strong> to wrap the snippet in a fenced code block, or run Chrome's Built-in on-device <code>Translator</code> API when available.</li>
+      </ol>
+
+      <h2>Tips for Crisp Code &amp; Subtitle Accuracy</h2>
+      <ul>
+        <li><strong>Use the "Dark Video / Subtitles" preset</strong> in the top HUD if a semi-transparent video player bar confuses auto-detection.</li>
+        <li><strong>Switch to Code Mode (Pro)</strong> to reconstruct indentation from word bounding boxes and normalize smart quotes or em-dashes in CLI flags.</li>
+        <li><strong>Enable Auto-Copy (Pro)</strong> in the Dashboard so every drag-select capture is ready to paste into your editor immediately.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <h3>Does FrameOCR work on cross-origin &lt;video&gt; streams?</h3>
+      <p>Yes. FrameOCR uses <code>chrome.tabs.captureVisibleTab</code> rather than reading <code>&lt;video&gt;</code> pixel buffers via DOM canvas APIs, avoiding CORS taint errors.</p>
+
+      <h3>What is included in the Free Tier vs Pro?</h3>
+      <p>The Free Tier includes up to 10 local OCR captures per day (resetting at local midnight), English OCR, Copy Text, Copy Markdown, and on-device translation. FrameOCR Pro ($15 one-time Early Bird) unlocks unlimited captures, Code/Table cleanup, Auto-copy, searchable local History with Anki/CSV/Markdown export, and local <code>.traineddata</code> language imports.</p>
+
+      <div class="cta-box">
+        <h3>Start Extracting Video Text Locally</h3>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Install FrameOCR free from the Chrome Web Store, or unlock Pro lifetime access via Polar.sh.</p>
+        <div class="cta-row">
+          <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Add to Chrome — Free</a>
+          <a href="https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx" class="btn" target="_blank" rel="noopener noreferrer">Unlock Pro ($15 Early Bird)</a>
+          <a href="../index.html" class="btn">Back to Home</a>
+        </div>
+      </div>
+
+      <div class="related">
+        <strong>More FrameOCR Guides:</strong>
+        <ul>
+          <li><a href="./ocr-canvas-and-scanned-pdf.html">How to Extract Text From HTML5 Canvas, WebGL &amp; Locked Dashboards Locally</a></li>
+          <li><a href="./offline-cjk-ocr-chrome.html">Offline Japanese, Chinese &amp; Korean Screen OCR in Chrome (Zero Uploads)</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <footer>
+      <span>Publisher: <strong>CM Tools (Chung Ming Chan)</strong> · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
+      <span><a href="../index.html">Home</a> · <a href="../privacy-policy.html">Privacy Policy</a></span>
+    </footer>
+  </main>
+</body>
+</html>

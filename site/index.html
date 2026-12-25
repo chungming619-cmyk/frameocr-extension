@@ -5,6 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="FrameOCR is a 100% client-side, zero-upload Chrome Extension (MV3) for drag-select OCR and on-device translation across videos, canvas, WebGL, PDFs, and locked dashboards." />
   <title>FrameOCR — 100% Local Video &amp; Screen OCR Extension</title>
+  <link rel="canonical" href="https://frameocr.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FrameOCR — 100% Local Video &amp; Screen OCR Extension" />
+  <meta property="og:description" content="100% client-side, zero-upload Chrome Extension (MV3) for drag-select OCR and on-device translation across videos, canvas, WebGL, PDFs, and locked dashboards." />
+  <meta property="og:url" content="https://frameocr.vercel.app/" />
+  <meta property="og:site_name" content="FrameOCR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FrameOCR — Local Video & Screen OCR",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Chrome",
+    "url": "https://frameocr.vercel.app/",
+    "downloadUrl": "https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc",
+    "softwareVersion": "1.0.1",
+    "author": {
+      "@type": "Organization",
+      "name": "CM Tools (Chung Ming Chan)"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Tier",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "FrameOCR Pro (Early Bird Lifetime)",
+        "price": "15",
+        "priceCurrency": "USD",
+        "url": "https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx"
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       color-scheme: light dark;
@@ -320,6 +357,7 @@
       <nav class="nav-links">
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
+        <a href="#guides">Guides</a>
         <a href="#permissions">Permissions</a>
         <a href="./privacy-policy.html">Privacy Policy</a>
       </nav>
@@ -453,9 +491,27 @@
       </table>
     </section>
 
+    <section id="guides">
+      <h2>Guides &amp; Resources</h2>
+      <div class="grid-3">
+        <a class="feature-card" href="./guides/copy-text-from-youtube-video.html" style="display:block;color:inherit;text-decoration:none;">
+          <h3 style="color:var(--primary);">Copy Text &amp; Code From Paused YouTube Videos</h3>
+          <p>Capture dark-mode IDE snippets, CLI commands, and video subtitles offline with automatic dark-frame inversion and Code indentation cleanup.</p>
+        </a>
+        <a class="feature-card" href="./guides/ocr-canvas-and-scanned-pdf.html" style="display:block;color:inherit;text-decoration:none;">
+          <h3 style="color:var(--primary);">Extract Text From Canvas, WebGL &amp; Locked Dashboards</h3>
+          <p>Bypass CORS-tainted canvas limits safely via <code>activeTab</code> and turn metrics into spreadsheet-ready TSV tables locally.</p>
+        </a>
+        <a class="feature-card" href="./guides/offline-cjk-ocr-chrome.html" style="display:block;color:inherit;text-decoration:none;">
+          <h3 style="color:var(--primary);">Offline Japanese, Chinese &amp; Korean Screen OCR</h3>
+          <p>Import local Tesseract <code>.traineddata</code> packs into IndexedDB, translate on-device, and export Anki flashcards with zero uploads.</p>
+        </a>
+      </div>
+    </section>
+
     <footer>
       <span>Publisher: <strong>CM Tools (Chung Ming Chan)</strong> · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
-      <span><a href="./privacy-policy.html">Privacy Policy</a> · Zero Upload · Manifest V3</span>
+      <span><a href="#guides">Guides</a> · <a href="./privacy-policy.html">Privacy Policy</a> · Zero Upload · Manifest V3</span>
     </footer>
   </main>
 </body>
