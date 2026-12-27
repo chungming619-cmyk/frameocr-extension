@@ -357,6 +357,7 @@
       </a>
       <nav class="nav-links">
         <a href="#features">Features</a>
+        <a href="#tools">Free Tools</a>
         <a href="#pricing">Pricing</a>
         <a href="#guides">Guides</a>
         <a href="#permissions">Permissions</a>
@@ -428,6 +429,22 @@
       </div>
     </section>
 
+    <section id="tools">
+      <h2>Free Offline Tools</h2>
+      <div class="pricing-grid">
+        <div class="feature-card">
+          <h3><a href="./ocr-code-table-cleaner.html">Offline OCR Code &amp; Table Cleaner</a></h3>
+          <p style="margin-bottom:14px;">Paste garbled video OCR output to fix indentation, repair <code>0/O</code> &amp; <code>1/l/I</code> confusables, join broken subtitle lines, and export clean Markdown tables or CSV—100% locally in your browser.</p>
+          <a href="./ocr-code-table-cleaner.html" class="btn btn-primary">Open Code &amp; Table Cleaner</a>
+        </div>
+        <div class="feature-card">
+          <h3><a href="./ocr-to-anki-converter.html">Video OCR &amp; Subtitle to Anki Converter</a></h3>
+          <p style="margin-bottom:14px;">Paste captured OCR lines or drop an <code>.srt</code> / <code>.txt</code> file in RAM, split Front/Back pairs, deduplicate cards, and export Anki-ready UTF-8 <code>.csv</code>, <code>.tsv</code>, or Markdown.</p>
+          <a href="./ocr-to-anki-converter.html" class="btn btn-primary">Open OCR to Anki Converter</a>
+        </div>
+      </div>
+    </section>
+
     <section id="pricing">
       <h2>Simple, Honest Pricing</h2>
       <div class="pricing-grid">
@@ -458,8 +475,49 @@
             <li><strong>Multi-language local <code>.traineddata</code> IndexedDB import</strong></li>
           </ul>
           <a href="https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx" class="btn btn-primary" rel="noopener noreferrer">Get FrameOCR Pro ($15)</a>
+          <p style="margin:12px 0 0;font-size:12.5px;color:var(--muted);font-weight:600;">
+            One-time $15 · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
+          </p>
         </div>
       </div>
+
+      <h3 style="margin:30px 0 12px;font-size:20px;">How FrameOCR Compares</h3>
+      <table class="perm-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Pricing</th>
+            <th>OCR Processing</th>
+            <th>Platform &amp; Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FrameOCR</strong></td>
+            <td><strong>$15 once</strong> (Free: 10/day)</td>
+            <td><strong>100% offline WASM</strong></td>
+            <td><strong>Mac/Win/Linux Chrome · No sign-in</strong></td>
+          </tr>
+          <tr>
+            <td>Copyfish</td>
+            <td>Free / Paid</td>
+            <td>Cloud API (timeouts)</td>
+            <td>Chrome · Remote OCR servers</td>
+          </tr>
+          <tr>
+            <td>Selectext</td>
+            <td>Free / Paid</td>
+            <td>Cloud-dependent</td>
+            <td>Chrome · Google sign-in required</td>
+          </tr>
+          <tr>
+            <td>Blackbox AI</td>
+            <td>$9.99–$19.99/mo</td>
+            <td>Cloud AI</td>
+            <td>Subscription &amp; account required</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <section id="permissions">
@@ -507,12 +565,20 @@
           <h3 style="color:var(--primary);">Offline Japanese, Chinese &amp; Korean Screen OCR</h3>
           <p>Import local Tesseract <code>.traineddata</code> packs into IndexedDB, translate on-device, and export Anki flashcards with zero uploads.</p>
         </a>
+        <a class="feature-card" href="./guides/selectext-copyfish-offline-alternative.html" style="display:block;color:inherit;text-decoration:none;">
+          <h3 style="color:var(--primary);">Offline Alternative to Selectext &amp; Copyfish</h3>
+          <p>Skip Google sign-in walls, remote <code>ocr.space</code> API timeouts, and $9.99–$19.99/mo subscriptions with 100% local WASM OCR.</p>
+        </a>
+        <a class="feature-card" href="./guides/textsniper-alternative-chrome-windows.html" style="display:block;color:inherit;text-decoration:none;">
+          <h3 style="color:var(--primary);">TextSniper Alternative for Windows, Linux &amp; Chrome</h3>
+          <p>Cross-platform drag-select OCR inside Chrome for Windows, Linux, macOS, and Chromebooks—$15 one-time across 5 devices.</p>
+        </a>
       </div>
     </section>
 
     <footer>
       <span>Publisher: <strong>CM Tools (Chung Ming Chan)</strong> · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
-      <span><a href="#guides">Guides</a> · <a href="./privacy-policy.html">Privacy Policy</a> · Zero Upload · Manifest V3</span>
+      <span><a href="#tools">Free Tools</a> · <a href="#guides">Guides</a> · <a href="./privacy-policy.html">Privacy Policy</a> · Zero Upload · Manifest V3</span>
     </footer>
   </main>
 </body>

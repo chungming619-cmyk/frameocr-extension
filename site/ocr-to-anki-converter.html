@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Offline Video OCR &amp; Subtitle to Anki Flashcard CSV Converter</title>
+  <meta name="description" content="Convert captured video OCR lines or local .srt/.txt subtitle files into Anki-ready UTF-8 CSV, TSV, or Markdown flashcards 100% offline in your browser." />
+  <link rel="canonical" href="https://frameocr.vercel.app/ocr-to-anki-converter.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Offline Video OCR &amp; Subtitle to Anki Flashcard CSV Converter" />
+  <meta property="og:description" content="Paste video OCR text or drop a local .srt/.txt subtitle file, split Front/Back pairs, deduplicate, and export Anki-ready .csv/.tsv or Markdown locally." />
+  <meta property="og:url" content="https://frameocr.vercel.app/ocr-to-anki-converter.html" />
+  <meta property="og:site_name" content="FrameOCR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "FrameOCR Video OCR & Subtitle to Anki Converter",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Browser)",
+        "url": "https://frameocr.vercel.app/ocr-to-anki-converter.html",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the SRT & OCR to Anki converter protect my privacy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dropped .srt or .txt files and pasted OCR lines are parsed strictly inside browser RAM. Nothing is uploaded to any server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I capture video subtitles directly into Anki without manual pasting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Install FrameOCR, press Alt+Shift+O on any paused video, optionally translate on-device using Chrome's Built-in Translator, and export your Pro History directly as an Anki .tsv deck."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --subtle: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --green-bg: #D1FAE5;
+      --green-ink: #065F46;
+      --green-border: #10B981;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #1E293B;
+        --primary: #2563EB;
+        --primary-hover: #3B82F6;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-ink: #6EE7B7;
+        --green-border: #059669;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--ink); font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+    }
+    .brand svg { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    .hero-head { padding: 34px 0 20px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-border);
+      font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.18; letter-spacing: -0.025em; }
+    .lead { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      appearance: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 13.5px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--ink);
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: var(--subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+    .dropzone.dragover { border-color: var(--primary); }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .toggle input { width: 16px; height: 16px; accent-color: var(--primary); }
+    .field { display: flex; align-items: center; gap: 8px; }
+    select, input[type="text"] {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600;
+    }
+    textarea {
+      width: 100%; min-height: 200px; padding: 14px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--subtle); color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px; line-height: 1.55; resize: vertical;
+      margin-bottom: 16px;
+    }
+    .preview-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--subtle);
+      max-height: 300px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 9px 13px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface); position: sticky; top: 0; font-size: 12.5px; color: var(--muted); }
+    .status { font-size: 12.5px; font-weight: 600; color: var(--green-ink); }
+    .cta-box {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+    .cta-box h2 { margin: 0 0 8px; font-size: 21px; }
+    code, kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px; background: rgba(148, 163, 184, 0.16); padding: 2px 6px; border-radius: 5px;
+    }
+    footer {
+      padding: 20px 0 36px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="fo-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#1E3A8A"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#fo-bg)"/>
+          <path d="M24 44 V24 H44 M84 24 H104 V44 M104 84 V104 H84 M44 104 H24 V84" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="38" y="42" width="46" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="36" y="60.5" width="56" height="7" rx="3.5" fill="#F8FAFC"/>
+          <rect x="38" y="79" width="36" height="7" rx="3.5" fill="#BAD6F7"/>
+          <rect x="18" y="61" width="92" height="6" rx="3" fill="#22D3EE"/>
+        </svg>
+        <span>FrameOCR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./ocr-code-table-cleaner.html">Code &amp; Table Cleaner</a>
+        <a href="./index.html#guides">Guides</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-head">
+      <div class="pill">● 100% OFFLINE IN RAM · ANKI .CSV / .TSV / MARKDOWN</div>
+      <h1>Free Offline Video OCR &amp; Subtitle to Anki Flashcard CSV Converter</h1>
+      <p class="lead">
+        Paste captured OCR lines or drop an <code>.srt</code> / <code>.txt</code> subtitle file locally in RAM. Automatically strip SRT timestamps, split Front/Back pairs, deduplicate lines, and export Anki-ready UTF-8 flashcards.
+      </p>
+    </section>
+
+    <section class="panel" aria-label="Offline OCR to Anki Converter">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button type="button" class="btn" id="btn-ex-vocab">Try Vocab Pair Example</button>
+          <button type="button" class="btn" id="btn-ex-srt">Try .SRT Subtitle Example</button>
+          <button type="button" class="btn" id="btn-clear">Clear</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btn-dl-csv">Export Anki .csv</button>
+          <button type="button" class="btn" id="btn-dl-tsv">Export Anki .tsv</button>
+          <button type="button" class="btn" id="btn-dl-md">Export Markdown</button>
+          <button type="button" class="btn" id="btn-copy-tsv">Copy TSV</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span><strong>Drop a local <code>.srt</code> or <code>.txt</code> subtitle file here</strong> (processed 100% in browser RAM)</span>
+        <input type="file" id="file-input" accept=".srt,.txt,text/plain" style="display:none;" />
+        <button type="button" class="btn" id="btn-pick-file">Select .srt / .txt File</button>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          Pair Delimiter:
+          <select id="opt-delim">
+            <option value="auto">Auto (|, —, tab, ::)</option>
+            <option value="|">Pipe (Front | Back)</option>
+            <option value="—">Em-dash (Term — Meaning)</option>
+            <option value="\t">Tab (Front \t Back)</option>
+            <option value="none">Single Column (Front only)</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="opt-dedupe" checked />
+          Deduplicate identical cards
+        </label>
+        <label class="field">
+          Anki Tag:
+          <input type="text" id="opt-tag" value="frameocr" style="width:130px;" />
+        </label>
+        <div class="field" style="justify-content:flex-end;">
+          <span id="card-count" style="color:var(--muted);">0 cards</span>
+          <span id="status-msg" class="status" role="status"></span>
+        </div>
+      </div>
+
+      <textarea id="input-text" placeholder="Paste OCR lines (e.g. 図書館 | library) or drop an .srt subtitle file..."></textarea>
+
+      <div class="preview-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45%;">Front</th>
+              <th style="width:40%;">Back</th>
+              <th style="width:15%;">Tags</th>
+            </tr>
+          </thead>
+          <tbody id="preview-body">
+            <tr><td colspan="3" style="color:var(--muted);text-align:center;">Paste OCR text or drop a subtitle file to preview Anki cards.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cta-box">
+      <h2>Capture Paused Video Subtitles Straight Into Anki</h2>
+      <p style="margin:0 0 14px;color:var(--muted);">
+        With <strong>FrameOCR</strong>, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> on any paused YouTube or lecture video, translate on-device with Chrome's Built-in Translator, and import local <code>.traineddata</code> packs (<code>jpn</code>, <code>chi_tra</code>, <code>chi_sim</code>, <code>kor</code>) into IndexedDB. FrameOCR Pro ($15 one-time across 5 devices) automatically logs captures and exports directly to Anki <code>.tsv</code>, <code>.csv</code>, and Markdown.
+      </p>
+      <div class="btn-group">
+        <a href="https://chromewebstore.google.com/detail/jkpcbfdojljigipmifbedjelclncpigc" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Add FrameOCR to Chrome — Free</a>
+        <a href="https://buy.polar.sh/polar_cl_uAb8kirc1gnhoG9V10eEFgJA1LpsfrudOqTTC2W7DTx" class="btn" target="_blank" rel="noopener noreferrer">Unlock Pro ($15 One-Time · 5 Devices)</a>
+        <a href="./index.html" class="btn">Back to Home</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Publisher: <strong>CM Tools (Chung Ming Chan)</strong> · Support: <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a></span>
+      <span><a href="./index.html">Home</a> · <a href="./ocr-code-table-cleaner.html">Code &amp; Table Cleaner</a> · <a href="./privacy-policy.html">Privacy Policy</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const inputEl = document.getElementById('input-text');
+      const optDelim = document.getElementById('opt-delim');
+      const optDedupe = document.getElementById('opt-dedupe');
+      const optTag = document.getElementById('opt-tag');
+      const previewBody = document.getElementById('preview-body');
+      const countEl = document.getElementById('card-count');
+      const statusEl = document.getElementById('status-msg');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+
+      const EX_VOCAB = [
+        '一期一会 — Once-in-a-lifetime encounter',
+        '復習 | Review / revision',
+        '復習 | Review / revision',
+        'アルゴリズム — Algorithm',
+        '分散システム | Distributed system',
+      ].join('\n');
+
+      const EX_SRT = [
+        '1',
+        '00:00:01,200 --> 00:00:04,000',
+        '今日の内容は分散システムです。',
+        '',
+        '2',
+        '00:00:04,500 --> 00:00:07,800',
+        'コンセンサスアルゴリズムを確認しましょう。',
+      ].join('\n');
+
+      function stripSrt(raw) {
+        const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+        const kept = [];
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) continue;
+          if (/^\d+$/.test(t)) continue;
+          if (/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/.test(t)) continue;
+          kept.push(t.replace(/<[^>]+>/g, ''));
+        }
+        return kept;
+      }
+
+      function splitPair(line, mode) {
+        if (mode === 'none') return [line, ''];
+        const patterns =
+          mode === 'auto'
+            ? [/\t+/, /\s*\|\s*/, /\s+—\s+/, /\s+-\s+/, /\s*::\s*/]
+            : mode === '\\t'
+            ? [/\t+/]
+            : [new RegExp('\\s*' + mode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*')];
+
+        for (const re of patterns) {
+          const idx = line.search(re);
+          if (idx !== -1) {
+            const m = line.match(re);
+            const front = line.slice(0, idx).trim();
+            const back = line.slice(idx + m[0].length).trim();
+            if (front) return [front, back];
+          }
+        }
+        return [line, ''];
+      }
+
+      function parseCards() {
+        const raw = inputEl.value.trim();
+        if (!raw) return [];
+        const lines = stripSrt(raw);
+        const tag = (optTag.value || 'frameocr').trim().replace(/\s+/g, '_');
+        const seen = new Set();
+        const cards = [];
+        for (const line of lines) {
+          const [front, back] = splitPair(line, optDelim.value);
+          if (!front) continue;
+          const key = front + '\0' + back;
+          if (optDedupe.checked && seen.has(key)) continue;
+          seen.add(key);
+          cards.push({ front, back, tag });
+        }
+        return cards;
+      }
+
+      function render() {
+        const cards = parseCards();
+        countEl.textContent = cards.length + (cards.length === 1 ? ' card' : ' cards');
+        previewBody.innerHTML = '';
+        if (!cards.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 3;
+          td.style.color = 'var(--muted)';
+          td.style.textAlign = 'center';
+          td.textContent = 'Paste OCR text or drop a subtitle file to preview Anki cards.';
+          tr.appendChild(td);
+          previewBody.appendChild(tr);
+          return;
+        }
+        for (const c of cards.slice(0, 100)) {
+          const tr = document.createElement('tr');
+          for (const val of [c.front, c.back, c.tag]) {
+            const td = document.createElement('td');
+            td.textContent = val;
+            tr.appendChild(td);
+          }
+          previewBody.appendChild(tr);
+        }
+      }
+
+      function flash(msg) {
+        statusEl.textContent = msg;
+        clearTimeout(flash._t);
+        flash._t = setTimeout(() => { statusEl.textContent = ''; }, 2400);
+      }
+
+      function toCsv(cards) {
+        const esc = (v) => (/[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
+        const rows = [['Front', 'Back', 'Tags'], ...cards.map((c) => [c.front, c.back, c.tag])];
+        return '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\n');
+      }
+
+      function toAnkiTsv(cards) {
+        const clean = (s) => String(s || '').replace(/\t/g, '    ').replace(/\r?\n+/g, ' / ').trim();
+        const header = ['#separator:tab', '#html:false', '#tags column:3'];
+        const rows = cards.map((c) => `${clean(c.front)}\t${clean(c.back)}\t${clean(c.tag)}`);
+        return [...header, ...rows].join('\n');
+      }
+
+      function toMarkdown(cards) {
+        const lines = ['# FrameOCR Flashcards Export', ''];
+        for (const c of cards) {
+          lines.push(`- **${c.front}**${c.back ? ' — ' + c.back : ''} \`#${c.tag}\``);
+        }
+        return lines.join('\n');
+      }
+
+      function download(filename, content, mime) {
+        const cards = parseCards();
+        if (!cards.length) {
+          flash('Add some lines first');
+          return;
+        }
+        const blob = new Blob([content(cards)], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        flash('Downloaded ' + filename);
+      }
+
+      async function loadFile(file) {
+        if (!file) return;
+        const text = await file.text();
+        inputEl.value = text;
+        render();
+        flash('Loaded ' + file.name + ' locally');
+      }
+
+      document.getElementById('btn-ex-vocab').addEventListener('click', () => {
+        inputEl.value = EX_VOCAB;
+        render();
+      });
+      document.getElementById('btn-ex-srt').addEventListener('click', () => {
+        inputEl.value = EX_SRT;
+        render();
+      });
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        inputEl.value = '';
+        render();
+      });
+      document.getElementById('btn-dl-csv').addEventListener('click', () =>
+        download('frameocr-anki.csv', toCsv, 'text/csv;charset=utf-8')
+      );
+      document.getElementById('btn-dl-tsv').addEventListener('click', () =>
+        download('frameocr-anki.tsv', toAnkiTsv, 'text/tab-separated-values;charset=utf-8')
+      );
+      document.getElementById('btn-dl-md').addEventListener('click', () =>
+        download('frameocr-flashcards.md', toMarkdown, 'text/markdown;charset=utf-8')
+      );
+      document.getElementById('btn-copy-tsv').addEventListener('click', async () => {
+        const cards = parseCards();
+        if (!cards.length) return;
+        try {
+          await navigator.clipboard.writeText(toAnkiTsv(cards));
+          flash('Copied Anki TSV');
+        } catch {
+          flash('Copy failed');
+        }
+      });
+
+      document.getElementById('btn-pick-file').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        loadFile(e.dataTransfer?.files?.[0]);
+      });
+
+      inputEl.addEventListener('input', render);
+      optDelim.addEventListener('change', render);
+      optDedupe.addEventListener('change', render);
+      optTag.addEventListener('input', render);
+    })();
+  </script>
+</body>
+</html>
