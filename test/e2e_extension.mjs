@@ -88,7 +88,19 @@ function startFixtureServer() {
   });
 }
 
-function sendX11ShortcutAltShiftO() {
+async function triggerOverlayAction(browserCdp, extensionId, page) {
+  if (process.platform === 'darwin') {
+    const { targetInfos } = await browserCdp.send('Target.getTargets', {
+      filter: [{ type: 'tab' }],
+    });
+    const pageUrl = page.url();
+    const tabTarget = targetInfos.find((t) => t.url === pageUrl) || targetInfos.find((t) => t.type === 'tab');
+    await browserCdp.send('Extensions.triggerAction', {
+      id: extensionId,
+      targetId: tabTarget.targetId,
+    });
+    return true;
+  }
   try {
     const out = execFileSync('xdotool', ['search', '--onlyvisible', '--class', 'chrome'], {
       encoding: 'utf8',
@@ -136,8 +148,13 @@ async function main() {
   const customPackPath = path.join(OUT_DIR, 'eng_custom.traineddata.gz');
   fs.copyFileSync(BUNDLED_ENG_GZ, customPackPath);
 
+  const chromePath =
+    process.env.CHROME_PATH ||
+    (fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+      : '/usr/bin/google-chrome');
   const chromeProc = spawn(
-    '/usr/bin/google-chrome',
+    chromePath,
     [
       '--no-sandbox',
       '--disable-setuid-sandbox',
@@ -297,7 +314,7 @@ async function main() {
     // Scenario 1: Real Alt+Shift+O triggers Shadow DOM overlay on <video>
     // ------------------------------------------------------------------
     console.log('  [1/5] Triggering real Alt+Shift+O shortcut on live <video> frame...');
-    const shortcutSent = sendX11ShortcutAltShiftO();
+    const shortcutSent = await triggerOverlayAction(browserCdp, extensionId, page);
     let overlayFound = false;
     if (shortcutSent) {
       try {
@@ -394,7 +411,7 @@ async function main() {
       document.getElementById('scrolled-canvas').scrollIntoView({ behavior: 'instant', block: 'center' });
     });
     await new Promise((r) => setTimeout(r, 300));
-    sendX11ShortcutAltShiftO();
+    await triggerOverlayAction(browserCdp, extensionId, page);
     await waitForPredicate(
       page,
       () => Boolean(document.getElementById('frameocr-shadow-host')?.shadowRoot?.querySelector('[data-frameocr="overlay"]')),
@@ -447,7 +464,7 @@ async function main() {
     await page.bringToFront();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await new Promise((r) => setTimeout(r, 250));
-    sendX11ShortcutAltShiftO();
+    await triggerOverlayAction(browserCdp, extensionId, page);
     await waitForPredicate(
       page,
       () => Boolean(document.getElementById('frameocr-shadow-host')?.shadowRoot?.querySelector('[data-frameocr="overlay"]')),
@@ -539,7 +556,7 @@ async function main() {
     // Return to fixture page and run Pro capture #11 on #code-canvas using custom IndexedDB pack!
     await page.bringToFront();
     await new Promise((r) => setTimeout(r, 250));
-    sendX11ShortcutAltShiftO();
+    await triggerOverlayAction(browserCdp, extensionId, page);
     await waitForPredicate(
       page,
       () => Boolean(document.getElementById('frameocr-shadow-host')?.shadowRoot?.querySelector('[data-frameocr="overlay"]')),

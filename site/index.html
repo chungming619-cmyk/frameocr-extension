@@ -52,43 +52,24 @@
   </script>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --subtle: #F1F5F9;
-      --ink: #0F172A;
-      --muted: #475569;
-      --border: #E2E8F0;
-      --primary: #1D4ED8;
-      --primary-hover: #1E40AF;
-      --cyan: #0891B2;
-      --green-bg: #D1FAE5;
-      --green-ink: #065F46;
-      --green-border: #10B981;
-      --amber-bg: #FEF3C7;
-      --amber-ink: #92400E;
-      --amber-border: #F59E0B;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0B1120;
-        --surface: #111827;
-        --subtle: #0F172A;
-        --ink: #F1F5F9;
-        --muted: #94A3B8;
-        --border: #1E293B;
-        --primary: #2563EB;
-        --primary-hover: #3B82F6;
-        --cyan: #22D3EE;
-        --green-bg: rgba(16, 185, 129, 0.16);
-        --green-ink: #6EE7B7;
-        --green-border: #059669;
-        --amber-bg: rgba(245, 158, 11, 0.16);
-        --amber-ink: #FCD34D;
-        --amber-border: #D97706;
-        --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-      }
+      color-scheme: dark;
+      --bg: #0B0D11;
+      --surface: #12151C;
+      --subtle: #0E1016;
+      --ink: #F4F5F7;
+      --muted: #8B93A3;
+      --border: rgba(255, 255, 255, 0.09);
+      --primary: #F5F6F8;
+      --primary-hover: #FFFFFF;
+      --primary-ink: #0B0D11;
+      --cyan: #38BDF8;
+      --green-bg: rgba(34, 197, 94, 0.10);
+      --green-ink: #4ADE80;
+      --green-border: rgba(34, 197, 94, 0.30);
+      --amber-bg: rgba(245, 158, 11, 0.10);
+      --amber-ink: #FBBF24;
+      --amber-border: rgba(245, 158, 11, 0.30);
+      --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.5);
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -98,7 +79,7 @@
       color: var(--ink);
       line-height: 1.6;
     }
-    a { color: var(--primary); text-decoration: none; }
+    a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
     header {
@@ -151,12 +132,13 @@
       gap: 7px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: var(--green-bg);
-      color: var(--green-ink);
-      border: 1px solid var(--green-border);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      background: var(--surface);
+      color: #D1D5DB;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
       margin-bottom: 16px;
     }
     h1 {
@@ -180,29 +162,33 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14.5px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--ink);
       text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .btn:hover { text-decoration: none; border-color: var(--primary); }
+    .btn:hover { text-decoration: none; background: rgba(255, 255, 255, 0.10); }
+    .btn:active { transform: scale(0.97); }
     .btn-primary {
       background: var(--primary);
       border-color: var(--primary);
-      color: #FFFFFF;
+      color: var(--primary-ink);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:hover { background: var(--primary-hover); color: var(--primary-ink); }
     .demo-frame {
-      background: linear-gradient(145deg, #0F172A, #1E293B);
-      border: 1px solid #334155;
+      background:
+        radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.06), transparent 55%),
+        #12151C;
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
       padding: 20px;
       box-shadow: var(--shadow);
-      color: #F8FAFC;
+      color: #F4F5F7;
     }
     .demo-video {
       background: #020617;
